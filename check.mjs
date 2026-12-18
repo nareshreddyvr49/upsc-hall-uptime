@@ -23,9 +23,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // A failure is checked once more after a short wait, so a single slow moment doesn't send an email.
 async function twice(fn) { const a = await fn(); if (a.ok || !RETRY_MS) return a; await sleep(RETRY_MS); return fn(); }
 
-// 1. Website: the front page and a script file are served.
+// 1. Website: the front page and the first script file it names are served.
 const website = () => twice(async () => {
-  const [p, s] = await Promise.all([get(SITE + '/'), get(SITE + '/js/version.js')]);
+  const p = await get(SITE + '/'), src = (p.body.match(/<script[^>]*\ssrc="([^"]+)"/i) || [])[1];
+  const s = src ? await get(new URL(src, SITE + '/').href) : { status: 0 };
   const ok = p.status === 200 && /<title>/i.test(p.body) && s.status === 200;
   return { ok, line: ok ? `website OK (${p.ms} ms)` : `website DOWN (front page ${p.status || 'no answer'}, script ${s.status || 'no answer'})` };
 });

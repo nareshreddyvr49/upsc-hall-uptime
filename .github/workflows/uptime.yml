@@ -19,9 +19,10 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 3   # a slow GitHub download fails here, not the whole run
       - run: node check.mjs
         env:
           FIRESTORE_BASE: ${{ vars.FIRESTORE_BASE }}
