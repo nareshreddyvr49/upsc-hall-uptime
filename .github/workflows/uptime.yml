@@ -1,0 +1,29 @@
+# Every 15 minutes: is the UPSC Hall website up, does its database answer, and did any test submission fail?
+# A failed run emails the repository owner (GitHub's standard notice for failed scheduled runs).
+name: uptime
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'   # every 15 minutes, away from the busy hour marks
+  workflow_dispatch:               # the "Run workflow" button, for a check by hand
+    inputs:
+      site_url:
+        description: 'Website to check (leave blank for the live site)'
+        required: false
+        default: ''
+      project:
+        description: 'Firebase project to check (leave blank for the live project)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node check.mjs
+        env:
+          FIRESTORE_BASE: ${{ vars.FIRESTORE_BASE }}
+          SITE_URL: ${{ inputs.site_url }}
+          FIREBASE_PROJECT: ${{ inputs.project }}
