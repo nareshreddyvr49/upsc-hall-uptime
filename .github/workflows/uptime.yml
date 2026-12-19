@@ -26,5 +26,6 @@ jobs:
       - run: node check.mjs
         env:
           FIRESTORE_BASE: ${{ vars.FIRESTORE_BASE }}
+          EXAM_ALERTS: ${{ vars.EXAM_ALERTS }}   # 'on' once exam alerts are live: an incomplete alert check then fails
           SITE_URL: ${{ inputs.site_url }}
           FIREBASE_PROJECT: ${{ inputs.project }}
